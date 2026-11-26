@@ -13,7 +13,7 @@ trap cleanup SIGINT SIGTERM
 
 # Run SuperCollider in headless mode with Qt offscreen rendering
 cd /home/pi/communion-project
-QT_QPA_PLATFORM=offscreen QT_XCB_GL_INTEGRATION=none LIBGL_ALWAYS_SOFTWARE=1 sclang supercollider/communion_sc_cl3.scd
+QT_QPA_PLATFORM=offscreen QT_XCB_GL_INTEGRATION=none LIBGL_ALWAYS_SOFTWARE=1 sclang supercollider/spoken_rhyme.scd
 
 # If sclang exits normally, still cleanup
 cleanup

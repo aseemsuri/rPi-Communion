@@ -1,0 +1,1 @@
+/usr/bin/jackd -P75 -p16 -dalsa -dhw:sndrpihifiberry -r48000 -p512 -n2

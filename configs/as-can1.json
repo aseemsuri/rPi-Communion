@@ -1,0 +1,135 @@
+{
+  "master_volume": 0.25,
+  "calibration_interval_hours": 4,
+  "calibration_buffer": 1,
+  "calibration_buffers": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "recalibrate_now": false,
+  "proximity_sensors": [],
+  "proximity_max_delta": 30,
+  "debug_sensor": null,
+  "mpr121_registers": {
+    "_help": "GARDEN standalone touch. config2 0xF0=CDT_32us. Full audio build. See MPR121_REGISTER_REFERENCE.md",
+    "config1": "0x90",
+    "config2": "0x70",
+    "mhd_r": "0x01",
+    "nhd_r": "0x01",
+    "ncl_r": "0x00",
+    "fdl_r": "0x00",
+    "mhd_f": "0x01",
+    "nhd_f": "0x01",
+    "ncl_f": "0xFF",
+    "fdl_f": "0x02",
+    "ecr": "0x8C"
+  },
+  "node_id": "can1",
+  "osc": {
+    "_help": "STANDALONE garden: audio runs on the Pi. send_to_local -> local SC (bare /touchN). node_id empty = no prefix. Provision with setup_new_pi.sh + communion-sc.",
+    "send_to_local": true,
+    "send_to_mac": true,
+    "local_ip": "127.0.0.1",
+    "local_port": 57120,
+    "mac_ip": "192.168.8.177",
+    "mac_port": 57120
+  },
+  "sensor_0": {
+    "max_pressure": 45,
+    "trigger_threshold": 956,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 958
+  },
+  "sensor_1": {
+    "max_pressure": 45,
+    "trigger_threshold": 1021,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 1023
+  },
+  "sensor_2": {
+    "max_pressure": 45,
+    "trigger_threshold": 1021,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 1023
+  },
+  "sensor_3": {
+    "max_pressure": 45,
+    "trigger_threshold": 908,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 910
+  },
+  "sensor_4": {
+    "max_pressure": 45,
+    "trigger_threshold": 994,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 996
+  },
+  "sensor_5": {
+    "max_pressure": 45,
+    "trigger_threshold": 910,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 912
+  },
+  "sensor_6": {
+    "max_pressure": 45,
+    "trigger_threshold": 0,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 2
+  },
+  "sensor_7": {
+    "max_pressure": 45,
+    "trigger_threshold": 941,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 943
+  },
+  "sensor_8": {
+    "max_pressure": 45,
+    "trigger_threshold": 0,
+    "touch_threshold": 40,
+    "release_threshold": 20,
+    "raw_idle": 2
+  },
+  "sensor_9": {
+    "max_pressure": 45,
+    "trigger_threshold": 952,
+    "touch_threshold": 20,
+    "release_threshold": 10,
+    "raw_idle": 954
+  },
+  "sensor_10": {
+    "max_pressure": 45,
+    "trigger_threshold": 1021,
+    "touch_threshold": 20,
+    "release_threshold": 10,
+    "raw_idle": 1023
+  },
+  "sensor_11": {
+    "max_pressure": 45,
+    "trigger_threshold": 1021,
+    "touch_threshold": 20,
+    "release_threshold": 10,
+    "raw_idle": 1023
+  },
+  "active_sensors": [
+    3,
+    9
+  ]
+}

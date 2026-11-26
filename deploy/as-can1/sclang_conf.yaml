@@ -1,0 +1,13 @@
+# Keep sclang's class library small on the Pi Zero 2 W (415 MB RAM).
+# All of sc3-plugins made the compiled method table ~157 MB, pushing the
+# system into swap and crashing JACK. Only the piano and reverb are used:
+#   MdaUGens   -> MdaPiano
+#   DEINDUGens -> JPverb
+# The server-side plugins still all load; this only affects the class library.
+# Delete this file to go back to loading everything.
+includePaths:
+  - /usr/share/SuperCollider/Extensions/SC3plugins/MdaUGens
+  - /usr/share/SuperCollider/Extensions/SC3plugins/DEINDUGens
+excludePaths:
+  - /usr/share/SuperCollider/Extensions/SC3plugins
+postInlineWarnings: false
