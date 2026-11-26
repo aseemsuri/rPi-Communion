@@ -72,3 +72,13 @@ OSC in: SuperCollider on 57120 (`/reverb <0-1>`, `/masterVol`), Python on 57121
 Saved Wi-Fi: `Fibre` (priority 10, has internet) and `zykrnet` (Mango, priority 0,
 no internet). To prefer zykrnet: `sudo nmcli con modify zykrnet connection.autoconnect-priority 20`
 and reboot. Tailscale needs internet, so it does not work on zykrnet alone.
+
+## Auto-recovery
+
+- Both services: `Restart=always`, 10 s.
+- Python retries I2C reads and re-initialises the MPR121 itself; if that fails
+  it exits and systemd restarts it. A hard-locked MPR121 still needs a power cut.
+- SuperCollider exits when the audio server dies (JACK crash), so the service
+  restarts the whole chain.
+- Hardware watchdog — `sudo mkdir -p /etc/systemd/system.conf.d && sudo cp deploy/as-can1/watchdog.conf /etc/systemd/system.conf.d/ && sudo systemctl daemon-reexec`:
+  reboots the Pi if the system hangs for 15 s.
