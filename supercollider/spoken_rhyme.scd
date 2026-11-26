@@ -274,6 +274,21 @@ s.waitForBoot({
         }, ("/touch" ++ elec).asSymbol, recvPort: NetAddr.langPort);
     });
 
+    // If the audio server dies (e.g. JACK crashes), sclang would otherwise keep
+    // running silently and systemd would never notice. Check every 5 s and
+    // exit after two misses, so the communion-sc service restarts everything.
+    ~serverWatch = Routine({
+        var misses = 0;
+        loop {
+            5.wait;
+            if (s.serverRunning) { misses = 0 } { misses = misses + 1 };
+            if (misses >= 2) {
+                "Audio server gone — exiting so systemd restarts communion-sc".postln;
+                1.exit;
+            };
+        };
+    }).play(SystemClock);
+
     // OSC listener so Python can set master volume at runtime
     OSCdef(\masterVolHandler, { |msg|
         var vol = msg[1].clip(0.0, 1.0);
