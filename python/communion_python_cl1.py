@@ -10,6 +10,7 @@ import sys
 import json
 import os
 import threading
+from collections import deque
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -78,10 +79,20 @@ is_calibrating = False           # Pauses main loop during calibration to avoid 
 # and will flood journald over a long run.
 DEBUG_SENSOR = None
 
+# ---- AUTO-RESTART ON I2C TROUBLE ----
+# If RESTART_ERRORS I/O errors (each failed read, retries included) land within
+# RESTART_WINDOW seconds, exit and let systemd (Restart=always) restart the
+# service: fresh MPR121 init + calibration. Catches intermittent error bursts the
+# consecutive-error counter misses (one good read resets it).
+# Config: "restart_errors", "restart_window". restart_errors 0 = off.
+RESTART_ERRORS = 15
+RESTART_WINDOW = 30  # seconds
+_error_times = deque()
+
 
 def load_config():
     """Load sensor configuration from JSON file."""
-    global RAW_MIN, RAW_MAX, RAW_IDLE, HW_TOUCH_THRESHOLD, HW_RELEASE_THRESHOLD, CALIBRATION_INTERVAL_HOURS, CALIBRATION_BUFFER, CALIBRATION_DURATION, MASTER_VOLUME, CALIBRATION_BUFFERS, PROXIMITY_SENSORS, PROXIMITY_MAX_DELTA, ACTIVE_SENSORS
+    global RAW_MIN, RAW_MAX, RAW_IDLE, HW_TOUCH_THRESHOLD, HW_RELEASE_THRESHOLD, CALIBRATION_INTERVAL_HOURS, CALIBRATION_BUFFER, CALIBRATION_DURATION, MASTER_VOLUME, CALIBRATION_BUFFERS, PROXIMITY_SENSORS, PROXIMITY_MAX_DELTA, ACTIVE_SENSORS, RESTART_ERRORS, RESTART_WINDOW
     global NODE_ID, SEND_TO_LOCAL, SEND_TO_MAC, LOCAL_IP, LOCAL_PORT, MAC_IP, MAC_PORT, DEBUG_SENSOR
 
     if not os.path.exists(CONFIG_FILE):
@@ -110,6 +121,8 @@ def load_config():
                 ACTIVE_SENSORS = sorted(int(s) for s in config["active_sensors"] if 0 <= int(s) <= 11)
             PROXIMITY_MAX_DELTA = config.get("proximity_max_delta", PROXIMITY_MAX_DELTA)
             DEBUG_SENSOR = config.get("debug_sensor", DEBUG_SENSOR)
+            RESTART_ERRORS = int(config.get("restart_errors", RESTART_ERRORS))
+            RESTART_WINDOW = float(config.get("restart_window", RESTART_WINDOW))
             for _rk, _rv in config.get("mpr121_registers", {}).items():
                 if _rk in MPR121_REGISTERS:
                     MPR121_REGISTERS[_rk] = int(_rv, 16) if isinstance(_rv, str) else _rv
@@ -403,12 +416,26 @@ def apply_spike_filter(new_value, prev_value, max_delta):
     return new_value
 
 
+def note_io_error():
+    """Record one I/O error; exit for a systemd restart if too many in the window."""
+    if RESTART_ERRORS <= 0:
+        return
+    now = time.time()
+    _error_times.append(now)
+    while _error_times and now - _error_times[0] > RESTART_WINDOW:
+        _error_times.popleft()
+    if len(_error_times) >= RESTART_ERRORS:
+        print(f"❌ {len(_error_times)} I/O errors in {RESTART_WINDOW:g}s — exiting so systemd restarts communion-python", flush=True)
+        os._exit(1)  # not sys.exit: OSC server / config watcher threads can hold the process open
+
+
 def read_sensor_with_retry(mpr121, sensor_index, max_attempts=3):
     """Read sensor with retry on I/O errors."""
     for attempt in range(max_attempts):
         try:
             return mpr121.filtered_data(sensor_index)
         except OSError as e:
+            note_io_error()
             if e.errno == 5 and attempt < max_attempts - 1:  # I/O error
                 print(f"⚠ I/O error reading sensor {sensor_index}, retrying...")
                 time.sleep(0.1)
@@ -948,6 +975,7 @@ try:
 
         except Exception as e:
             print(f"⚠ Unexpected error in main loop: {e}")
+            note_io_error()
             consecutive_errors += 1
 
             if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
