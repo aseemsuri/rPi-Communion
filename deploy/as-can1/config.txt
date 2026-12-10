@@ -52,4 +52,4 @@ dtoverlay=dwc2,dr_mode=host
 dtoverlay=nospi10
 
 [all]
-dtoverlay=hifiberry-dacplus-std
+dtoverlay=max98357a
