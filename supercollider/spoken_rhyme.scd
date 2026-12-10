@@ -10,7 +10,7 @@
 
 (
 // ========== TUNING PARAMETERS ==========
-~totalVol = 0.25;  // Master volume (0.0-1.0); also set via /masterVol OSC from Python
+~totalVol = 1.0;  // Master volume (0.0-1.0); also set via /masterVol OSC from Python
 
 ~sensors = [3, 9];  // Electrode for sampler A, sampler B (holding either also shifts the scale)
 
