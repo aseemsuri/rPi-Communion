@@ -30,13 +30,13 @@
 ~exclusive = false; // true = pressing one sensor silences the other
 
 // Wind bed — runs continuously under the voices
-~windAmp   = 0.15;  // 0 = off
+~windAmp   = 0.4;   // 0 = off
 ~windGust  = 0.6;   // 0 = steady, 1 = strong gusts dropping to near silence
 ~windLo    = 250;   // Hz — range the wind's colour drifts through
 ~windHi    = 1200;
 
 // Piano (MdaPiano, from sc3-plugins) — the sequence itself is the Pdef(\melody) below
-~pianoAmp  = 0.5;   // 0 = off
+~pianoAmp  = 1.0;   // 0 = off
 
 // Melody scale: minor pentatonic at rest, major while either sensor is held
 ~scaleRest    = Scale.minorPentatonic;
@@ -45,7 +45,7 @@
 
 // Bass under the melody: holds I, IV or V until the next change
 ~bassAmp   = 0.35;  // 0 = off
-~bassRoot  = 24;    // MIDI note of the key's root in the bass (36 = C2)
+~bassRoot  = 48;    // MIDI note of the key's root in the bass (36 = C2, 48 = C3 — small transducers barely reproduce below ~150 Hz)
 ~bassSteps = [0, 5, 7, 12, 17, 19];  // I, IV, V — semitones above ~bassRoot
 ~bassEvery = [3, 5];     // Change every 3-5 melody notes
 
@@ -138,8 +138,9 @@ s.waitForBoot({
         Out.ar(out, wet * amp.lag(0.1));
     }).add;
 
+    // Master volume, then a limiter so the louder mix can't clip the amp
     SynthDef(\masterVol, { |out=0, vol=0.25|
-        ReplaceOut.ar(out, In.ar(out, 2) * vol.lag(0.1));
+        ReplaceOut.ar(out, Limiter.ar(In.ar(out, 2) * vol.lag(0.1), 0.95, 0.01));
     }).add;
 
     s.sync;
@@ -186,7 +187,7 @@ s.waitForBoot({
                     \fx, ~fxBus,
                     \send, ~bassSend,
                     \freq, (~bassRoot + step).midicps,
-                    \vel, 45,
+                    \vel, 60,
                     \amp, ~bassAmp,
                     \decay, 1.0,
                     \release, 0.8
@@ -209,7 +210,7 @@ s.waitForBoot({
         \degree, Pwhite(0, 7),
         \dur, Pwhite(0.3, 3.0),
         \legato, 1.5,
-        \vel, Pwhite(35, 45),
+        \vel, Pwhite(60, 80),
         \amp, Pfunc({ ~pianoAmp })
     ).collect({ |ev| ~bassStep.value; ev })).play;
 
